@@ -16,6 +16,8 @@ export default function AppLayout() {
 
       <Stack.Screen name="profile" options={{ title: 'Profil' }} />
       <Stack.Screen name="notifications" options={{ title: 'Bildirimler' }} />
+      <Stack.Screen name="help" options={{ title: 'Yardım ve SSS' }} />
+      <Stack.Screen name="onboarding" options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }} />
       <Stack.Screen name="paywall" options={{ presentation: 'modal', title: 'Premium' }} />
 
       <Stack.Screen name="income" options={{ title: 'Gelirim' }} />

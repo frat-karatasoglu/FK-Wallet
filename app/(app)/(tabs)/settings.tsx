@@ -11,6 +11,7 @@ import { useSettingsStore } from '@/src/store/useSettingsStore';
 import { CURRENCY_OPTIONS, type CurrencyCode } from '@/src/lib/format';
 import { colors, spacing, iconTile, surface } from '@/src/theme';
 import { Enter, PressableScale, useFocusEntrance } from '@/src/components/motion';
+import { openFeedbackEmail, openStoreListing } from '@/src/lib/support';
 
 const LEAD_DAY_OPTIONS = [1, 2, 3, 5, 7];
 
@@ -186,7 +187,14 @@ export default function SettingsScreen() {
           </View>
         </Enter>
 
-        <Enter time={entrance} index={5}>
+        <Enter time={entrance} index={5} style={styles.supportCard}>
+          <Text style={[styles.cardHeading, styles.supportHeading]}>Destek</Text>
+          <SupportRow icon="help-circle-outline" title="Yardım ve SSS" onPress={() => router.push('/help')} />
+          <SupportRow icon="star-outline" title="Uygulamayı değerlendir" onPress={() => void openStoreListing()} />
+          <SupportRow icon="mail-outline" title="Geri bildirim gönder" onPress={() => void openFeedbackEmail()} last />
+        </Enter>
+
+        <Enter time={entrance} index={6}>
         <PressableScale
           innerStyle={[styles.signOutButton, isSigningOut && styles.disabled]}
           onPress={handleSignOut}
@@ -201,7 +209,37 @@ export default function SettingsScreen() {
   );
 }
 
+function SupportRow({
+  icon,
+  title,
+  onPress,
+  last = false,
+}: {
+  icon: React.ComponentProps<typeof Ionicons>['name'];
+  title: string;
+  onPress: () => void;
+  last?: boolean;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [styles.supportRow, !last && styles.supportRowBorder, pressed && styles.pressed]}
+      accessibilityRole="button"
+    >
+      <View style={styles.supportIcon}><Ionicons name={icon} size={19} color={colors.primary} /></View>
+      <Text style={styles.supportTitle}>{title}</Text>
+      <Ionicons name="chevron-forward" size={18} color={colors.slate400} />
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
+  supportCard: { ...surface, paddingHorizontal: spacing.lg, paddingTop: spacing.lg, marginBottom: spacing.md },
+  supportHeading: { marginBottom: spacing.xs },
+  supportRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 13 },
+  supportRowBorder: { borderBottomWidth: 1, borderBottomColor: '#eef2f7' },
+  supportIcon: { ...iconTile, width: 36, height: 36, borderRadius: 11, backgroundColor: '#e8f0ff' },
+  supportTitle: { flex: 1, color: colors.slate800, fontSize: 15, fontWeight: '600' },
   safeArea: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   container: { padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.lg },

@@ -1,5 +1,5 @@
-import { useCallback, useMemo, useRef } from 'react';
-import { Animated, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { Alert, Animated, BackHandler, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '@/src/components/ScaledText';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -10,6 +10,7 @@ import { CardCarousel } from '@/src/components/CardCarousel';
 import { Enter, PressableScale, useCountUp, useFocusEntrance } from '@/src/components/motion';
 import { HeroTile } from '@/src/components/HeroTile';
 import { computeCardDates } from '@/src/lib/cardDates';
+import { hasSeenOnboarding } from '@/src/lib/onboarding';
 import { formatCurrency, formatShortDate, formatSignedCurrency } from '@/src/lib/format';
 import { useAuthStore } from '@/src/store/useAuthStore';
 import { useCardsStore } from '@/src/store/useCardsStore';
@@ -81,6 +82,32 @@ export default function DashboardScreen() {
     fetchTransactions,
     fetchTransactionsDateRange,
   ]);
+
+  // İlk girişte kısa tanıtım turunu bir kez göster.
+  useEffect(() => {
+    let cancelled = false;
+    void hasSeenOnboarding().then((seen) => {
+      if (!seen && !cancelled) router.push('/onboarding');
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
+
+  // Ana Sayfa'da Android geri tuşu uygulamayı sormadan kapatmasın.
+  useFocusEffect(
+    useCallback(() => {
+      if (Platform.OS !== 'android') return undefined;
+      const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+        Alert.alert('Çıkmak istiyor musun?', 'FK Cüzdan kapatılacak.', [
+          { text: 'Vazgeç', style: 'cancel' },
+          { text: 'Çık', style: 'destructive', onPress: () => BackHandler.exitApp() },
+        ]);
+        return true;
+      });
+      return () => subscription.remove();
+    }, [])
+  );
 
   // Sekmeler arası geçişte ScrollView konumu korunur; Ana Sayfa'ya her
   // dönüşte en üstten başlasın diye odaklanınca en tepeye kaydırıyoruz.
